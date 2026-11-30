@@ -181,6 +181,8 @@ export const CSS_MOTION = {
   frame: FRAME,
   /** 押せる・押せないの切り替えと、選んだ状態の塗りの切り替え（ボタン・入力・選択肢カード・参加者の行） */
   "press-fade": 0.18,
+  /** 回る印の 1 周（12fps で 12 コマ）。reduced motion では明るさを変える長さ */
+  spin: FRAME * 12,
   /** 選んだカードの印を描き込む（3 コマ） */
   mark: FRAME * 3,
   /** 結果の発表の後半で、ほかの区画を出す opacity */

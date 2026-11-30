@@ -18,6 +18,7 @@ export function Button({
   type = "button",
   icon,
   className,
+  pending,
 }: {
   kind?: "primary" | "secondary" | "link";
   children: ReactNode;
@@ -26,29 +27,68 @@ export function Button({
   type?: "button" | "submit";
   icon?: SymbolName;
   className?: string;
+  /**
+   * 応答を待っている間のラベル（例「ルームを作っています」）。渡すと、回る印とこのラベルを出し、押せなくする。
+   * 押せないとき（disabled）と違い、薄くしない（HIG Buttons https://developer.apple.com/design/human-interface-guidelines/buttons ）
+   */
+  pending?: string;
 }) {
   const onGlass = useContext(OnGlass);
   if (onGlass) {
     return (
-      <GlassButton kind={kind} onClick={onClick} disabled={disabled} type={type} icon={icon} className={className}>
+      <GlassButton kind={kind} onClick={onClick} disabled={disabled} type={type} icon={icon} className={className} pending={pending}>
         {children}
       </GlassButton>
     );
   }
+  const inactive = disabled || pending !== undefined;
   return (
     // 押した瞬間に縮み、離すと spring で戻る（操作の層の動き）。reduced motion では縮みが止まり、:active の薄まりだけが残る
     <m.button
       type={type}
-      className={`cp-button cp-button--${kind} t-label${className ? ` ${className}` : ""}`}
+      className={buttonClass(kind, className, pending)}
       onClick={onClick}
-      disabled={disabled}
-      whileTap={disabled ? undefined : { scale: PRESS_SCALE, transition: SPRING.press }}
+      disabled={inactive}
+      aria-busy={pending !== undefined || undefined}
+      whileTap={inactive ? undefined : { scale: PRESS_SCALE, transition: SPRING.press }}
       transition={SPRING.release}
     >
-      {icon && <CpSymbol name={icon} size={14} color="currentColor" eyeColor="var(--surface-sunken)" />}
-      <span>{children}</span>
+      <ButtonContent icon={icon} pending={pending}>
+        {children}
+      </ButtonContent>
     </m.button>
   );
+}
+
+function buttonClass(kind: string, className: string | undefined, pending: string | undefined) {
+  return `cp-button cp-button--${kind} t-label${pending !== undefined ? " is-pending" : ""}${className ? ` ${className}` : ""}`;
+}
+
+/* ボタンの中身。待っている間は、記号の代わりに回る印を出し、ラベルを差し替える */
+function ButtonContent({ icon, pending, children }: { icon?: SymbolName; pending?: string; children: ReactNode }) {
+  if (pending !== undefined) {
+    return (
+      <>
+        <Spinner size={14} />
+        <span>{pending}</span>
+      </>
+    );
+  }
+  return (
+    <>
+      {icon && <CpSymbol name={icon} size={14} color="currentColor" eyeColor="var(--surface-sunken)" />}
+      <span>{children}</span>
+    </>
+  );
+}
+
+/**
+ * 回る印（HIG の activity indicator https://developer.apple.com/design/human-interface-guidelines/progress-indicators ）。
+ * 終わりの見えない待ちにだけ使う。12fps のコマ打ちで回し、reduced motion では回さずに明るさだけを変える（components/spinner.css）。
+ * 意味はそばのラベルで伝えるので、読み上げからは外す
+ */
+export function Spinner({ size = 14 }: { size?: number }) {
+  return <span className="cp-spinner" style={{ width: size, height: size }} aria-hidden="true" />;
 }
 
 /* 0 から離れるほど上限 max に近づく（指から離れても上限で止まる） */
@@ -71,6 +111,7 @@ function GlassButton({
   type,
   icon,
   className,
+  pending,
 }: {
   kind: "primary" | "secondary" | "link";
   children: ReactNode;
@@ -79,7 +120,9 @@ function GlassButton({
   type: "button" | "submit";
   icon?: SymbolName;
   className?: string;
+  pending?: string;
 }) {
+  const inactive = disabled || pending !== undefined;
   const reduced = useReducedMotion() ?? false;
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -88,7 +131,7 @@ function GlassButton({
   const origin = useRef<{ id: number; x: number; y: number } | null>(null);
 
   const press = (e: PointerEvent<HTMLButtonElement>) => {
-    if (disabled || origin.current) return;
+    if (inactive || origin.current) return;
     origin.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
     e.currentTarget.dataset.pressed = "";
     if (reduced) return;
@@ -121,9 +164,10 @@ function GlassButton({
   return (
     <m.button
       type={type}
-      className={`cp-button cp-button--${kind} t-label${className ? ` ${className}` : ""}`}
+      className={buttonClass(kind, className, pending)}
       onClick={onClick}
-      disabled={disabled}
+      disabled={inactive}
+      aria-busy={pending !== undefined || undefined}
       style={{ x, y, scaleX, scaleY }}
       onPointerDown={press}
       onPointerMove={follow}
@@ -131,8 +175,9 @@ function GlassButton({
       onPointerCancel={release}
       onPointerLeave={release}
     >
-      {icon && <CpSymbol name={icon} size={14} color="currentColor" eyeColor="var(--surface-sunken)" />}
-      <span>{children}</span>
+      <ButtonContent icon={icon} pending={pending}>
+        {children}
+      </ButtonContent>
     </m.button>
   );
 }

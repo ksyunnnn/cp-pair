@@ -21,6 +21,7 @@ import {
   ScreenHeading,
   ScreenMain,
   Section,
+  Spinner,
   TopLinkFooter,
 } from "../../ui/components.tsx";
 import { formatExact } from "../../ui/datetime.ts";
@@ -66,9 +67,27 @@ export function RoomMissing({ roomId }: { roomId: string }) {
   );
 }
 
+/**
+ * ルームを読み込んでいる間の画面。何も無い画面は、壊れていると受け取られやすいため、すぐに出す
+ * （HIG Loading https://developer.apple.com/design/human-interface-guidelines/loading ）
+ */
+export function RoomLoading({ roomId }: { roomId: string }) {
+  return (
+    <div className="cp-page">
+      <BrandHeader />
+      <main className="cp-content">
+        <p className="cp-loading t-body c-muted" role="status">
+          <Spinner size={16} />
+          <span>ルーム {roomId} を開いています</span>
+        </p>
+      </main>
+    </div>
+  );
+}
+
 export function HostRoom({ room }: { room: Room }) {
   const isHost = useIsHost(room);
-  if (isHost === null) return <div className="cp-page" />;
+  if (isHost === null) return <RoomLoading roomId={room.id} />;
   if (!isHost) return <NotHost roomId={room.id} />;
   return room.status === "declared" ? <HostResults room={room} /> : <HostLobby room={room} />;
 }
@@ -89,6 +108,7 @@ function HostLobby({ room }: { room: Room }) {
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
   const [gender, setGender] = useState<Gender>("M");
+  const [saving, setSaving] = useState(false);
   // 開いたときにいた参加者。後から加わった行だけを打ち込む
   const [initialIds] = useState(() => new Set(room.participants.map((p) => p.id)));
 
@@ -106,12 +126,23 @@ function HostLobby({ room }: { room: Room }) {
   };
 
   const add = async () => {
+    // 応答を待っている間に送り直すと、同じ人が押した回数だけ登録される（#37）
+    if (saving) return;
     const trimmed = name.trim();
     if (!trimmed) {
       toast("ニックネームを入れてください", "warn");
       return;
     }
-    await roomStore.addParticipant(room.id, { name: trimmed, gender, joinType: "manual" });
+    setSaving(true);
+    try {
+      await roomStore.addParticipant(room.id, { name: trimmed, gender, joinType: "manual" });
+    } catch (error) {
+      console.error(error);
+      toast("登録できませんでした。もう一度押してください", "warn");
+      return;
+    } finally {
+      setSaving(false);
+    }
     toast(`${trimmed}さんを登録しました。ホストの端末で選んでもらいます`, "info");
     setName("");
     setAdding(false);
@@ -175,10 +206,11 @@ function HostLobby({ room }: { room: Room }) {
               <NicknameInput value={name} onChange={setName} autoFocus />
               <GenderSelect value={gender} onChange={setGender} />
               <div className="cp-button-row">
-                <Button kind="link" onClick={() => setAdding(false)}>
+                {/* 送った登録は取り消せないので、待っている間は「やめる」も押せなくする */}
+                <Button kind="link" onClick={() => setAdding(false)} disabled={saving}>
                   やめる
                 </Button>
-                <Button kind="secondary" type="submit">
+                <Button kind="secondary" type="submit" pending={saving ? "登録しています" : undefined}>
                   登録する
                 </Button>
               </div>

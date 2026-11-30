@@ -68,9 +68,18 @@ function Join({ room, onJoined }: { room: Room; onJoined: () => void }) {
   const ready = name.trim().length > 0 && gender !== null;
 
   const join = async () => {
-    if (!ready || !gender) return;
+    // キーボードの送信でも、待っている間は送り直さない
+    if (!ready || !gender || busy) return;
     setBusy(true);
-    const participant = await roomStore.addParticipant(room.id, { name: name.trim(), gender, joinType: "device" });
+    let participant: Awaited<ReturnType<typeof roomStore.addParticipant>>;
+    try {
+      participant = await roomStore.addParticipant(room.id, { name: name.trim(), gender, joinType: "device" });
+    } catch (error) {
+      console.error(error);
+      toast("参加できませんでした。もう一度押してください", "warn");
+      setBusy(false);
+      return;
+    }
     setMyParticipantId(room.id, participant.id);
     toast(`${participant.name}さんとして参加しました`, "success");
     onJoined();
@@ -98,7 +107,7 @@ function Join({ room, onJoined }: { room: Room; onJoined: () => void }) {
           <NicknameInput value={name} onChange={setName} />
           <GenderSelect value={gender} onChange={setGender} />
           <div className="cp-join-submit">
-            <Button type="submit" disabled={!ready || busy}>
+            <Button type="submit" disabled={!ready} pending={busy ? "参加しています" : undefined}>
               参加する
             </Button>
           </div>
