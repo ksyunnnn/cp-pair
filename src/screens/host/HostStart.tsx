@@ -15,9 +15,18 @@ export function HostStart() {
   const [busy, setBusy] = useState(false);
 
   const create = async () => {
-    if (!presetId) return;
+    if (!presetId || busy) return;
     setBusy(true);
-    const { room, offline } = await createHostRoom(presetId);
+    let created: Awaited<ReturnType<typeof createHostRoom>>;
+    try {
+      created = await createHostRoom(presetId);
+    } catch (error) {
+      console.error(error);
+      toast("ルームを作れませんでした。もう一度押してください", "warn");
+      setBusy(false);
+      return;
+    }
+    const { room, offline } = created;
     rememberHostRoom(room.id);
     if (offline) {
       toast(`つながらないため、この端末だけで進めます。参加者は全員、この端末で順番に選びます（ルーム ${room.id}）`, "info", 6000);
@@ -51,7 +60,7 @@ export function HostStart() {
         </div>
       </ScreenMain>
       <FloatingBar note={presetId ? "ルームを作ると、招待の QR コードと URL が出ます" : "お題を選ぶと、ルームを作れます"}>
-        <Button onClick={create} disabled={!presetId || busy}>
+        <Button onClick={create} disabled={!presetId} pending={busy ? "ルームを作っています" : undefined}>
           このお題でルームを作る
         </Button>
       </FloatingBar>

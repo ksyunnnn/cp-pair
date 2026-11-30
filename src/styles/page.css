@@ -115,3 +115,10 @@ html:has(.cp-floating) {
   justify-content: space-between;
   gap: 12px;
 }
+
+/* 読み込み中の一行（HostRoom.tsx の RoomLoading）。回る印とラベルを横に並べる。足した値 */
+.cp-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

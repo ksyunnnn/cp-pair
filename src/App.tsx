@@ -3,7 +3,7 @@ import { AboutScreen } from "./screens/AboutScreen.tsx";
 import { DevPanel } from "./dev/DevPanel.tsx";
 import { isDevMode, useRoute } from "./router.ts";
 import { HostPick, HostResultView } from "./screens/host/HostDeviceViews.tsx";
-import { HostRoom, RoomMissing } from "./screens/host/HostRoom.tsx";
+import { HostRoom, RoomLoading, RoomMissing } from "./screens/host/HostRoom.tsx";
 import { HostStart } from "./screens/host/HostStart.tsx";
 import { Home } from "./screens/Home.tsx";
 import { useAutoOfflineMode } from "./screens/host/useAutoOfflineMode.ts";
@@ -30,7 +30,7 @@ function Screen() {
   if (route.name === "rules") return <RulesScreen />;
   // about はルームを読まない。どの画面からでも開ける
   if (route.name === "about") return <AboutScreen />;
-  if (loading) return <div className="cp-page" />;
+  if (loading) return <RoomLoading roomId={roomId ?? ""} />;
   if (!room) return <RoomMissing roomId={roomId ?? ""} />;
 
   switch (route.name) {

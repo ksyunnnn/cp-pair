@@ -34,6 +34,11 @@
   opacity: 0.35;
   cursor: not-allowed;
 }
+/* 応答を待っている間は押せないが、押せないとき（disabled）と見分けるため薄くしない。足した値 */
+.cp-button.is-pending:disabled {
+  opacity: 1;
+  cursor: progress;
+}
 .cp-button-row {
   display: flex;
   gap: 8px;

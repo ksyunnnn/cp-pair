@@ -1,0 +1,34 @@
+/* 回る印（components.tsx の Spinner）。足した値。Framer にない */
+
+.cp-spinner {
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  /* 1 周を 12 コマに分けて 12fps で打つ（DESIGN.md の Motion：記号の差し替えは 12fps のコマ打ち） */
+  animation: cp-spin var(--motion-spin) steps(12) infinite;
+}
+
+@keyframes cp-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* reduced motion では回さず、明るさの変化だけを残す */
+@media (prefers-reduced-motion: reduce) {
+  .cp-spinner {
+    animation: cp-spin-fade var(--motion-spin) ease-in-out infinite alternate;
+  }
+}
+
+@keyframes cp-spin-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
