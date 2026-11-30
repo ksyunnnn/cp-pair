@@ -16,7 +16,6 @@ export function Home() {
     <div className="cp-page">
       <BrandHeader aboutLink />
       <ScreenMain className="cp-content has-floating">
-        <RecentRooms />
         <ScreenHeading
           eyebrow="CORPORATE PHILOSOPHY PAIR"
           icon={<CpSymbol name="Pair" size={17} />}
@@ -38,6 +37,8 @@ export function Home() {
             ))}
           </ol>
         </Section>
+        {/* 読み終えてから現れるため、いちばん下に置き、上の見出しと遊び方を押し下げない（#37） */}
+        <RecentRooms />
       </ScreenMain>
       <FloatingBar note="参加する人は、ホストの QR コードから開きます">
         <Button onClick={() => navigate("/new")}>ルームを作る</Button>

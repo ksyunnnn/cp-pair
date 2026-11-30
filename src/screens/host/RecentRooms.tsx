@@ -43,7 +43,7 @@ export function RecentRooms() {
   // 読み終えるまでと、記録が空のときは何も出さない。無いことは告げない（#34）
   if (entries === null || entries.length === 0) return null;
 
-  // 説明と遊び方を押し下げすぎないよう、はじめは新しい順に 3 件だけ出す
+  // はじめは新しい順に 3 件だけ出す
   const shown = expanded ? entries : entries.slice(0, FOLDED_COUNT);
   const hidden = entries.length - shown.length;
 
