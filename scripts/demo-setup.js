@@ -37,9 +37,13 @@ async (page) => {
   await page.getByRole("button", { name: "DEV" }).click();
   await page.getByRole("button", { name: /4人（未選択）/ }).click();
   await page.waitForTimeout(300);
+  // ルームを localStorage に置く版（既定）でだけ動く。.env.local で VITE_ROOM_STORE=firestore にしていると、ここで止まる
   const harutoId = await page.evaluate((id) => {
     const key = `cp-pair:room:${id}`;
     const room = JSON.parse(localStorage.getItem(key));
+    if (!room) {
+      throw new Error("ルームが localStorage にない。.env.local の VITE_ROOM_STORE=firestore を外して、開発サーバーを起動し直す");
+    }
     const pick = { リク: 83, アオイ: 9, メイ: 17 };
     room.participants.forEach((p) => {
       if (pick[p.name]) p.selectedCompanyId = pick[p.name];

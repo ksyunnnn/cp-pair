@@ -10,13 +10,14 @@ async (page) => {
   await page.getByRole("button", { name: "これにする" }).click();
   await page.waitForTimeout(1600);
 
-  const roomId = page.url().split("/r/")[1];
+  const roomId = new URL(page.url()).pathname.split("/r/")[1];
   await page.evaluate(async (id) => {
     const { dataset } = await import("/src/game/dataset.ts");
     const { MatchingEngine } = await import("/src/game/engine.ts");
     const { getPreset } = await import("/src/game/presets.ts");
     const { roomStore } = await import("/src/store/index.ts");
     const room = await roomStore.getRoom(id);
+    if (!room) throw new Error(`ルーム ${id} が見つからない。demo-setup.js のあとに動かす`);
     const result = MatchingEngine.runMatching(room.participants, dataset, { preset: getPreset(room.presetId) });
     await roomStore.declare(id, result);
   }, roomId);

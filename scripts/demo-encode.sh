@@ -17,8 +17,9 @@ FPS=12
 QUALITY=70
 LEAD=0.6
 
+# 録画の始まり（0.1 秒より前）から続く静止だけを使う。途中の静止（決めたあとの待ちなど）で切ると、理念を選ぶところが欠ける
 FREEZE_END=$(ffmpeg -hide_banner -i "$IN" -vf "freezedetect=n=0.001:d=0.3" -map 0:v -f null - 2>&1 |
-  sed -n 's/.*freeze_end: \([0-9.]*\).*/\1/p' | head -n 1)
+  awk '/freeze_start:/ { s = $NF } /freeze_end:/ { if (s + 0 < 0.1) { print $NF; exit } }')
 START=$(awk -v t="${FREEZE_END:-0}" -v lead="$LEAD" 'BEGIN { s = t - lead; if (s < 0) s = 0; print s }')
 
 FRAMES=$(mktemp -d)
