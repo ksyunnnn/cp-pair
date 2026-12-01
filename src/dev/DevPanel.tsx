@@ -8,7 +8,7 @@ import { navigate, type Route } from "../router.ts";
 import { localStore, roomStore, useRoom } from "../store/index.ts";
 
 const TEST_PEOPLE: { name: string; gender: Gender; joinType: JoinType; companyId: number }[] = [
-  { name: "ハルト", gender: "M", joinType: "device", companyId: 2 },
+  { name: "ソラ", gender: "M", joinType: "device", companyId: 2 },
   { name: "リク", gender: "M", joinType: "manual", companyId: 83 },
   { name: "アオイ", gender: "F", joinType: "device", companyId: 9 },
   { name: "メイ", gender: "F", joinType: "device", companyId: 17 },
@@ -92,8 +92,8 @@ export function DevPanel({ route }: { route: Route }) {
             ))}
           <button onClick={() => asDevice(`device-new-${Date.now().toString(36)}`)}>新しい端末で招待 URL を開く</button>
           <div className="dev-panel__title">テスト用の参加者</div>
-          <button onClick={() => seed(true)}>4人（選択済み）: ハルト・リク・アオイ・メイ</button>
-          <button onClick={() => seed(false)}>4人（未選択）: ハルト・リク・アオイ・メイ</button>
+          <button onClick={() => seed(true)}>4人（選択済み）: ソラ・リク・アオイ・メイ</button>
+          <button onClick={() => seed(false)}>4人（未選択）: ソラ・リク・アオイ・メイ</button>
           <button onClick={() => seedRandom(3)}>6人（選択済み・ランダム）</button>
           <div className="dev-panel__title">データ</div>
           <button

@@ -1,5 +1,5 @@
 // README の動く画像（docs/demo/pick-to-result.webp）を録る前の準備。手順は README の「紹介の動く画像の撮り直し方」。
-// ルームを作り、テストの 4 人のうちハルト以外の 3 人に理念を選ばせ、ハルトの端末で理念選びの画面を開いたところで止める。
+// ルームを作り、テストの 4 人のうちソラ以外の 3 人に理念を選ばせ、ソラの端末で理念選びの画面を開いたところで止める。
 // 乱数の種は scripts/screenshots.js と同じ。ルーム ID と理念の並びが毎回同じになる。
 async (page) => {
   const BASE = "http://localhost:5199/";
@@ -38,7 +38,7 @@ async (page) => {
   await page.getByRole("button", { name: /4人（未選択）/ }).click();
   await page.waitForTimeout(300);
   // ルームを localStorage に置く版（既定）でだけ動く。.env.local で VITE_ROOM_STORE=firestore にしていると、ここで止まる
-  const harutoId = await page.evaluate((id) => {
+  const soraId = await page.evaluate((id) => {
     const key = `cp-pair:room:${id}`;
     const room = JSON.parse(localStorage.getItem(key));
     if (!room) {
@@ -49,13 +49,13 @@ async (page) => {
       if (pick[p.name]) p.selectedCompanyId = pick[p.name];
     });
     localStorage.setItem(key, JSON.stringify(room));
-    return room.participants.find((p) => p.name === "ハルト").id;
+    return room.participants.find((p) => p.name === "ソラ").id;
   }, roomId);
 
-  await page.evaluate((k) => sessionStorage.setItem("cp-pair-dev:device", k), `device-${harutoId}`);
+  await page.evaluate((k) => sessionStorage.setItem("cp-pair-dev:device", k), `device-${soraId}`);
   await page.goto(`${BASE}r/${roomId}`);
   await page.reload();
   await page.locator(".cp-choice").first().waitFor();
   await page.waitForTimeout(800);
-  return { roomId, harutoId };
+  return { roomId, soraId };
 }
