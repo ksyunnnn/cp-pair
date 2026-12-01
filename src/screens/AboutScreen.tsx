@@ -1,4 +1,5 @@
 // about: つくったひと・開発の経緯・出典。ルームを読まないので、どの画面からでも開ける。
+import { GithubLogo } from "@phosphor-icons/react";
 import { useEffect, useState, type ReactNode } from "react";
 import { STORY } from "../content/story.ts";
 import { aboutEntry, navigate } from "../router.ts";
@@ -6,6 +7,8 @@ import { BrandHeader, Button, ScreenHeading, ScreenMain, Section } from "../ui/c
 import { CpSymbol } from "../ui/symbols.tsx";
 
 const CREATOR_URL = "https://twitter.com/ksyunnnn";
+const REPO_URL = "https://github.com/ksyunnnn/cp-pair";
+const ISSUES_URL = `${REPO_URL}/issues`;
 
 /* 出典。企業理念の事実は src/data/companies.json による */
 const NOTICES: { label: string; body: string }[] = [
@@ -86,6 +89,26 @@ export function AboutScreen() {
               {withLinks(p)}
             </p>
           ))}
+        </Section>
+
+        <Section title="ソースコード">
+          <p className="t-body">このアプリのコードは、GitHub で公開しています。</p>
+          <a
+            className="t-body cp-link cp-about__link cp-about__repo"
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <GithubLogo size={16} aria-hidden="true" />
+            ksyunnnn/cp-pair
+          </a>
+          <p className="t-small c-muted">
+            不具合や気になるところは、GitHub の{" "}
+            <a className="cp-link" href={ISSUES_URL} target="_blank" rel="noopener noreferrer">
+              Issues
+            </a>
+            {" "}で受け付けています。
+          </p>
         </Section>
 
         <Section title="出典">
