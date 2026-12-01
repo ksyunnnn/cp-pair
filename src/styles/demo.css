@@ -1,0 +1,47 @@
+/* デモの案内（src/demo/DemoGuide.tsx）。値の出どころは #64 のイメージ（紙の地の帯と朱の輪）。Framer にない値には「足した値」と書く。 */
+
+/* 画面の上の紙の帯。ガラスにしない（ガラスは操作の層だけ。帯の下を透かすと、画面の文字と重なって読めない）。
+   読み進めても次にすることが見えるよう、上に留める。操作バー（z-index 20）より下、トースト（40）より下 */
+.cp-demo-band {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  box-sizing: border-box;
+  /* 足した値: 上下 10px。ホーム画面から開いたときは状態バーの領域の分を足す */
+  padding: calc(10px + env(safe-area-inset-top)) var(--page-x) 10px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.cp-demo-band p {
+  margin: 0;
+}
+.cp-demo-band__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cp-demo-band__quit {
+  flex: none;
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* 次に押すものを囲む朱の輪。押すものの上に重ねるだけで、押す邪魔をしない。
+   足した値: 輪の太さ 3px と、外側の 4px の淡いにじみ（朱の 25%）。--accent は地の上で 3.06:1 で、文字以外の要素の 3:1（WCAG 2.2 の 1.4.11）を満たす */
+.cp-demo-ring {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 3px var(--accent),
+    0 0 0 7px color-mix(in srgb, var(--accent) 25%, transparent);
+}

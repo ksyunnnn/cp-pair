@@ -79,3 +79,11 @@ export function roomRecords(): RoomRecord[] {
 export function inviteUrl(roomId: string): string {
   return `${location.origin}/r/${roomId}`;
 }
+
+/* このルームの記録を、すべての端末の名前から消す。デモ（src/demo/demo.ts）を終えるときに使う */
+export function forgetRoom(roomId: string) {
+  localStorage.setItem(HOST_KEY, JSON.stringify(readJson<string[]>(HOST_KEY, []).filter((id) => id !== roomId)));
+  const map = readJson<Record<string, Record<string, string>>>(ME_KEY, {});
+  for (const rooms of Object.values(map)) delete rooms[roomId];
+  localStorage.setItem(ME_KEY, JSON.stringify(map));
+}

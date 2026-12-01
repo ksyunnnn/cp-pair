@@ -2,6 +2,7 @@
 // firestore.rules はルームの一覧（list）を禁じているため、記録にある ID で 1 件ずつ get する
 import { useEffect, useState } from "react";
 import { roomRecords, type RoomRecord } from "../../device.ts";
+import { isDemoRoom } from "../../demo/demo.ts";
 import { getPreset } from "../../game/presets.ts";
 import { roomStore, withTimeout, type Room } from "../../store/index.ts";
 import { Button } from "../../ui/components.tsx";
@@ -17,7 +18,8 @@ const FETCH_TIMEOUT_MS = 4000;
 const MAX_FETCH_PER_ROLE = 10;
 
 async function loadEntries(): Promise<Entry[]> {
-  const records = roomRecords();
+  // デモのルーム（src/demo/demo.ts）は、デモの間も一覧に出さない
+  const records = roomRecords().filter((r) => !isDemoRoom(r.roomId));
   const recent = (role: RoomRecord["role"]) => records.filter((r) => r.role === role).slice(-MAX_FETCH_PER_ROLE);
   const loaded = await Promise.all(
     [...recent("host"), ...recent("participant")].map(async (record) => {

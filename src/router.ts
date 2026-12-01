@@ -5,6 +5,7 @@ export type Route =
   | { name: "hostStart" }
   | { name: "rules" }
   | { name: "about" }
+  | { name: "demo" }
   | { name: "host"; roomId: string }
   | { name: "hostPick"; roomId: string; participantId: string }
   | { name: "hostResult"; roomId: string; participantId: string }
@@ -22,6 +23,7 @@ export function parsePath(pathname: string): Route {
   if (parts[0] === "new") return { name: "hostStart" };
   if (parts[0] === "rules") return { name: "rules" };
   if (parts[0] === "about") return { name: "about" };
+  if (parts[0] === "demo") return { name: "demo" };
   if (parts[0] === "r" && parts[1]) return { name: "participant", roomId: parts[1].toUpperCase() };
   return { name: "home" };
 }
