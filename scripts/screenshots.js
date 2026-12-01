@@ -59,7 +59,7 @@ async (page) => {
   await page.waitForTimeout(300);
   const roomId = page.url().split("/host/")[1];
 
-  // 開発パネルでテストの 4 人（未選択）を入れ、ハルトとアオイだけ選んだ状態にする
+  // 開発パネルでテストの 4 人（未選択）を入れ、ソラとアオイだけ選んだ状態にする
   await page.goto(`${BASE}host/${roomId}?dev`);
   await page.getByRole("button", { name: "DEV" }).click();
   await page.getByRole("button", { name: /4人（未選択）/ }).click();
@@ -67,7 +67,7 @@ async (page) => {
   await page.evaluate((id) => {
     const key = `cp-pair:room:${id}`;
     const room = JSON.parse(localStorage.getItem(key));
-    const pick = { ハルト: 2, アオイ: 9 };
+    const pick = { ソラ: 2, アオイ: 9 };
     room.participants.forEach((p) => {
       if (pick[p.name]) p.selectedCompanyId = pick[p.name];
     });
@@ -128,9 +128,9 @@ async (page) => {
     { id: roomId, pid: mei.id },
   );
 
-  // 参加者 Step 2: 選んだ後の待機（ハルトの端末）
-  const haruto = room.participants.find((p) => p.name === "ハルト");
-  await asDevice(`device-${haruto.id}`, `r/${roomId}`);
+  // 参加者 Step 2: 選んだ後の待機（ソラの端末）
+  const sora = room.participants.find((p) => p.name === "ソラ");
+  await asDevice(`device-${sora.id}`, `r/${roomId}`);
   await shot("08-participant-step2-waiting");
 
   // ホストが宣言する → トースト
@@ -143,8 +143,8 @@ async (page) => {
   await page.evaluate(() => window.scrollTo(0, 1100));
   await shot("11-host-step3-all-results");
 
-  // 参加者 Step 3: ハルトの結果（Framer の結果画面）
-  await asDevice(`device-${haruto.id}`, `r/${roomId}`);
+  // 参加者 Step 3: ソラの結果（Framer の結果画面）
+  await asDevice(`device-${sora.id}`, `r/${roomId}`);
   await shot("12-participant-step3-result");
   await page.screenshot({ path: `${OUT}12b-participant-step3-result-full.png`, fullPage: true });
 

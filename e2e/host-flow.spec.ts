@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 const people = [
-  { name: 'ハルト', gender: '男性' },
+  { name: 'ソラ', gender: '男性' },
   { name: 'リク', gender: '男性' },
   { name: 'アオイ', gender: '女性' },
   { name: 'メイ', gender: '女性' },

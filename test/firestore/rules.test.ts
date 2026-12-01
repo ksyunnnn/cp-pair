@@ -203,7 +203,7 @@ describe("participants", () => {
 
   it("参加者の名前・性別などは、本人でも書き換えられない", async () => {
     await seed();
-    await assertFails(updateDoc(doc(as("alice"), "rooms", ROOM, "participants", "p1"), { name: "ハルト" }));
+    await assertFails(updateDoc(doc(as("alice"), "rooms", ROOM, "participants", "p1"), { name: "ソラ" }));
     await assertFails(updateDoc(doc(as("alice"), "rooms", ROOM, "participants", "p1"), { ownerUid: "bob" }));
   });
 

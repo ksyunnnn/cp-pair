@@ -107,7 +107,7 @@ export const Reading: Story = {
   ),
 };
 
-const NAMES = ["アオイ", "ハルト", "ユイ", "ソウタ"];
+const NAMES = ["アオイ", "ソラ", "ユイ", "ソウタ"];
 
 /* 2. 一覧: 見出し → 行の積み重ね → 下に浮いた操作バー */
 export const List: Story = {

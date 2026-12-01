@@ -47,7 +47,7 @@ test('「登録する」は、応答を待つ間に何度押しても 1 人だ�
   await createRoom(page)
   await page.getByRole('button', { name: '参加者を手動で追加' }).click()
   const nickname = page.getByRole('textbox', { name: 'ニックネーム' })
-  await nickname.fill('ハルト')
+  await nickname.fill('ソラ')
   await page.getByRole('radio', { name: '男性' }).check()
   slow.on = true
   await page.getByRole('button', { name: '登録する' }).click()
@@ -63,7 +63,7 @@ test('「登録する」は、応答を待つ間に何度押しても 1 人だ�
   slow.on = false
   await page.reload()
   await expect(page.getByText('QR コードか URL を共有')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'ハルトさんを削除' })).toHaveCount(1)
+  await expect(page.getByRole('button', { name: 'ソラさんを削除' })).toHaveCount(1)
 })
 
 test('参加する間は、参加していることを示し、押せない', async ({ page, browser }) => {
