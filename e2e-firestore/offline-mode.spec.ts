@@ -70,9 +70,9 @@ test('ルームを作るときにつながらなければ、この端末だけ�
   await expect(page.getByText(LABEL)).toBeVisible()
   await expect(page.getByText('QR コードか URL を共有')).toBeHidden()
 
-  await addManual(page, 'ハルト', '男性')
+  await addManual(page, 'ソラ', '男性')
   await addManual(page, 'アオイ', '女性')
-  await pickOnHost(page, 'ハルト', 'この端末で選ぶ')
+  await pickOnHost(page, 'ソラ', 'この端末で選ぶ')
   await pickOnHost(page, 'アオイ', 'この端末で選ぶ')
 
   // つながっていないうちは解除しない
@@ -101,9 +101,9 @@ test('つながらないまま宣言した後に解除しても、「ルーム�
   await expect(page.getByRole('heading', { name: '今夜のお題を選ぶ' })).toBeVisible()
   await context.setOffline(true)
   await createRoom(page)
-  await addManual(page, 'ハルト', '男性')
+  await addManual(page, 'ソラ', '男性')
   await addManual(page, 'アオイ', '女性')
-  await pickOnHost(page, 'ハルト', 'この端末で選ぶ')
+  await pickOnHost(page, 'ソラ', 'この端末で選ぶ')
   await pickOnHost(page, 'アオイ', 'この端末で選ぶ')
   await page.getByRole('button', { name: '登録完了を宣言' }).click()
   await expect(page.getByRole('heading', { name: '結果を発表しました' })).toBeVisible()

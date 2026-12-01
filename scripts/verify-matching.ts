@@ -11,14 +11,14 @@ const raw = JSON.parse(readFileSync(new URL("../src/data/companies.json", import
 const repo = new DatasetRepository(raw.items);
 
 const participants: Participant[] = [
-  { id: "haruto", name: "ハルト", gender: "M", joinType: "device", selectedCompanyId: 2 },
+  { id: "sora", name: "ソラ", gender: "M", joinType: "device", selectedCompanyId: 2 },
   { id: "riku", name: "リク", gender: "M", joinType: "manual", selectedCompanyId: 83 },
   { id: "aoi", name: "アオイ", gender: "F", joinType: "device", selectedCompanyId: 9 },
   { id: "mei", name: "メイ", gender: "F", joinType: "device", selectedCompanyId: 17 },
 ];
 
 const result = MatchingEngine.runMatching(participants, repo, { preset: getPreset("desert_island") });
-const pair = result.pairs.find((p) => p.personA.id === "haruto");
+const pair = result.pairs.find((p) => p.personA.id === "sora");
 
 const expected = {
   partner: "aoi",

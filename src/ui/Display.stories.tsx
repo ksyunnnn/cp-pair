@@ -29,7 +29,7 @@ export const ParticipantRowStates: Story = {
   render: () => (
     <div className="sb-stack">
       <ParticipantRow name="アオイ" gender="F" joinType="device" status="選択中" done={false} />
-      <ParticipantRow name="ハルト" gender="M" joinType="device" status="完了" done />
+      <ParticipantRow name="ソラ" gender="M" joinType="device" status="完了" done />
       <ParticipantRow
         name="ユイ"
         gender="F"

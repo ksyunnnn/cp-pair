@@ -53,7 +53,7 @@ describe("FirestoreRoomStore", () => {
     expect(created.status).toBe("open");
 
     const a = await alice.addParticipant(created.id, { name: "アオイ", gender: "F", joinType: "device" });
-    const b = await bob.addParticipant(created.id, { name: "ハルト", gender: "M", joinType: "device" });
+    const b = await bob.addParticipant(created.id, { name: "ソラ", gender: "M", joinType: "device" });
     const m = await host.addParticipant(created.id, { name: "メイ", gender: "F", joinType: "manual" });
     const h = await host.addParticipant(created.id, { name: "リク", gender: "M", joinType: "manual" });
 
@@ -70,7 +70,7 @@ describe("FirestoreRoomStore", () => {
     expect(await bob.selectCompany(created.id, b.id, 1)).toBe("ok");
 
     const room = await alice.getRoom(created.id);
-    expect(room?.participants.map((p) => p.name)).toEqual(["アオイ", "ハルト", "メイ", "リク"]);
+    expect(room?.participants.map((p) => p.name)).toEqual(["アオイ", "ソラ", "メイ", "リク"]);
     expect(room?.participants.map((p) => p.selectedCompanyId)).toEqual([5, 1, 3, 4]);
 
     const result = MatchingEngine.runMatching(room!.participants, dataset, { preset: getPreset(room!.presetId) });
@@ -158,7 +158,7 @@ describe("FirestoreRoomStore.importRoom（オフラインモードの解除）",
     const dan = device("dan");
     const { id } = await host.createRoom("propose");
     const a = await alice.addParticipant(id, { name: "アオイ", gender: "F", joinType: "device" });
-    const b = await bob.addParticipant(id, { name: "ハルト", gender: "M", joinType: "device" });
+    const b = await bob.addParticipant(id, { name: "ソラ", gender: "M", joinType: "device" });
     expect(await alice.selectCompany(id, a.id, 1)).toBe("ok");
     const d = await dan.addParticipant(id, { name: "ダイチ", gender: "M", joinType: "device" });
     expect(await dan.selectCompany(id, d.id, 4)).toBe("ok");
@@ -175,7 +175,7 @@ describe("FirestoreRoomStore.importRoom（オフラインモードの解除）",
     const k = await carol.addParticipant(id, { name: "ケン", gender: "M", joinType: "device" });
     expect(await carol.selectCompany(id, k.id, 9)).toBe("ok");
 
-    // ホストの端末では、アオイを 2 に選び直し、ハルトを外し、メイを手動で足して 3 を選んだ
+    // ホストの端末では、アオイを 2 に選び直し、ソラを外し、メイを手動で足して 3 を選んだ
     const source = {
       ...atEntry,
       participants: [
@@ -211,7 +211,7 @@ describe("FirestoreRoomStore.importRoom（オフラインモードの解除）",
     const host = device("host");
     const now = Date.now();
     const people = [
-      { id: "manual-1", name: "ハルト", gender: "M" as const, joinType: "manual" as const, selectedCompanyId: 2 },
+      { id: "manual-1", name: "ソラ", gender: "M" as const, joinType: "manual" as const, selectedCompanyId: 2 },
       { id: "manual-2", name: "アオイ", gender: "F" as const, joinType: "manual" as const, selectedCompanyId: 9 },
     ];
     const result = MatchingEngine.runMatching(people, dataset, { preset: getPreset("propose") });
