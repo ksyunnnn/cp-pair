@@ -5,7 +5,8 @@ import { expect, test, type Page } from '@playwright/test'
 const band = (page: Page) => page.getByRole('region', { name: 'デモの案内' })
 
 async function start(page: Page, flow: string) {
-  await page.goto('/demo')
+  await page.goto('/')
+  await page.getByRole('button', { name: 'デモで試す' }).click()
   await page.getByRole('button', { name: new RegExp(`^${flow}`) }).click()
   await page.getByRole('button', { name: 'この流れで始める' }).click()
 }
