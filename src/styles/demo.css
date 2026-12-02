@@ -45,3 +45,9 @@
     0 0 0 3px var(--accent),
     0 0 0 7px color-mix(in srgb, var(--accent) 25%, transparent);
 }
+
+/* デモの間は、トーストを帯の下に出す。帯を隠すと、次にすることが読めない。
+   帯もトーストも状態バーの領域の分を足しているので、その分を引く */
+.is-demo .cp-toasts {
+  top: calc(var(--demo-band-h, 0px) - env(safe-area-inset-top));
+}

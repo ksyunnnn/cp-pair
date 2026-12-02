@@ -4,7 +4,7 @@
 import { getMyParticipantId } from "../device.ts";
 import type { Route } from "../router.ts";
 import type { Room } from "../store/index.ts";
-import type { DemoFlow } from "./demo.ts";
+import { DEMO_PEOPLE, type DemoFlow } from "./demo.ts";
 
 export interface DemoStep {
   /** 手順の名前（#64 の H1・P1 など）。変わったときだけ案内を書き換える */
@@ -13,12 +13,13 @@ export interface DemoStep {
   device: string;
   /** 次にすること。「次に押す：」などの頭も含める */
   next: string;
-  /** 次に押すもの。無い手順（待つだけの手順）では輪を出さない */
+  /** 次に押すもの。無い手順（待つだけの手順・好きに選ぶ手順）では輪を出さない */
   target?: () => Element | null;
+  /** デモの終わり。帯の「デモをやめる」を「デモを終える」にする */
+  end?: boolean;
 }
 
 const HOST = "ホストの端末";
-const GUEST = "参加者の端末（ソラ）";
 
 /** 文字が label のボタン */
 function button(label: string): () => Element | null {
@@ -30,31 +31,77 @@ function choice(text: string): () => Element | null {
   return () => [...document.querySelectorAll(".cp-choice")].find((c) => c.textContent?.includes(text)) ?? null;
 }
 
-const pending = (id: string, device: string): DemoStep => ({ id, device, next: "（この先は作成中です）" });
+const has = (selector: string) => document.querySelector(selector) !== null;
+const picked = () => has('.cp-choice[aria-pressed="true"]');
 
-function hostStep(route: Route): DemoStep {
-  switch (route.name) {
-    case "home":
-      return { id: "H1", device: HOST, next: "次に押す：「ルームを作る」", target: button("ルームを作る") };
-    case "hostStart": {
-      const picked = document.querySelector('.cp-choice[aria-pressed="true"]');
-      if (!picked?.textContent?.includes("無人島")) {
-        return { id: "H2-pick", device: HOST, next: "次に選ぶ：お題「無人島」", target: choice("無人島") };
-      }
-      return { id: "H2", device: HOST, next: "次に押す：「このお題でルームを作る」", target: button("このお題でルームを作る") };
-    }
-    default:
-      return pending("H3", HOST);
+function hostStep(route: Route, room: Room | null): DemoStep {
+  if (route.name === "home") {
+    return { id: "H1", device: HOST, next: "次に押す：「ルームを作る」", target: button("ルームを作る") };
   }
+  if (route.name === "hostStart") {
+    if (!document.querySelector('.cp-choice[aria-pressed="true"]')?.textContent?.includes("無人島")) {
+      return { id: "H2-pick", device: HOST, next: "次に選ぶ：お題「無人島」", target: choice("無人島") };
+    }
+    return { id: "H2", device: HOST, next: "次に押す：「このお題でルームを作る」", target: button("このお題でルームを作る") };
+  }
+  if (!room) return { id: "H-loading", device: HOST, next: "" };
+
+  // わき道：スマホを持たない人の分を、ホストの端末で選ぶ（#64 の A・B・C）
+  if (route.name === "hostPick" && room.status === "open") {
+    const person = room.participants.find((p) => p.id === route.participantId);
+    const name = person?.name ?? "";
+    if (has(".cp-handoff")) {
+      return { id: "B", device: `${HOST}（${name}に渡す）`, next: `次に押す：「私は${name}です」`, target: button(`私は${name}です`) };
+    }
+    if (!picked()) return { id: "C-pick", device: `${HOST}（${name}が選ぶ）`, next: "次に選ぶ：好きな理念をひとつ" };
+    return { id: "C", device: `${HOST}（${name}が選ぶ）`, next: "次に押す：「これにする」", target: button("これにする") };
+  }
+
+  if (room.status === "declared") {
+    return { id: "H6", device: HOST, next: "全員のペアと相性度が出ました。デモはここまでです", end: true };
+  }
+  const people = room.participants;
+  if (people.length === 0) {
+    return { id: "H3", device: HOST, next: "次にすること：QR コードか URL を参加者に見せる" };
+  }
+  const deviceLeft = people.length < DEMO_PEOPLE.length || people.some((p) => p.joinType === "device" && p.selectedCompanyId === null);
+  const manualLeft = people.find((p) => p.joinType === "manual" && p.selectedCompanyId === null);
+  if (!deviceLeft && manualLeft) {
+    return {
+      id: "A",
+      device: HOST,
+      next: `次に押す：${manualLeft.name}の「この端末で選ぶ」`,
+      target: button("この端末で選ぶ"),
+    };
+  }
+  if (deviceLeft) return { id: "H4", device: HOST, next: "次にすること：参加者が選び終えるのを待つ" };
+  return { id: "H5", device: HOST, next: "次に押す：「登録完了を宣言」", target: button("登録完了を宣言") };
 }
 
 function participantStep(route: Route, room: Room | null): DemoStep {
-  if (route.name === "participant" && room && !getMyParticipantId(room.id)) {
-    return { id: "P1", device: GUEST, next: "次にすること：「ソラ」と性別を入れて「参加する」", target: button("参加する") };
+  if (route.name !== "participant" || !room) return { id: "P-loading", device: "参加者の端末", next: "" };
+  const me = room.participants.find((p) => p.id === getMyParticipantId(room.id));
+  if (!me) {
+    const device = "参加者の端末";
+    if (!document.querySelector<HTMLInputElement>(".cp-input")?.value.trim()) {
+      return { id: "P1-name", device, next: `次に入れる：ニックネーム「${DEMO_PEOPLE[0].name}」`, target: () => document.querySelector(".cp-input") };
+    }
+    if (!has('.cp-gender [aria-checked="true"]')) {
+      return { id: "P1-gender", device, next: "次に選ぶ：性別", target: () => document.querySelector(".cp-gender") };
+    }
+    return { id: "P1", device, next: "次に押す：「参加する」", target: button("参加する") };
   }
-  return pending("P2", GUEST);
+  const device = `参加者の端末（${me.name}）`;
+  if (room.status === "declared") {
+    return { id: "P4", device, next: "自分の端末に結果が届きました。デモはここまでです", end: true };
+  }
+  if (me.selectedCompanyId === null) {
+    if (!picked()) return { id: "P2-pick", device, next: "次に選ぶ：好きな理念をひとつ" };
+    return { id: "P2", device, next: "次に押す：「これにする」", target: button("これにする") };
+  }
+  return { id: "P3", device, next: "次にすること：ホストの発表を待つ" };
 }
 
 export function currentStep(flow: DemoFlow, route: Route, room: Room | null): DemoStep {
-  return flow === "host" ? hostStep(route) : participantStep(route, room);
+  return flow === "host" ? hostStep(route, room) : participantStep(route, room);
 }

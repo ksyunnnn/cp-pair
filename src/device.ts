@@ -84,6 +84,9 @@ export function inviteUrl(roomId: string): string {
 export function forgetRoom(roomId: string) {
   localStorage.setItem(HOST_KEY, JSON.stringify(readJson<string[]>(HOST_KEY, []).filter((id) => id !== roomId)));
   const map = readJson<Record<string, Record<string, string>>>(ME_KEY, {});
-  for (const rooms of Object.values(map)) delete rooms[roomId];
+  for (const [key, rooms] of Object.entries(map)) {
+    delete rooms[roomId];
+    if (Object.keys(rooms).length === 0) delete map[key];
+  }
   localStorage.setItem(ME_KEY, JSON.stringify(map));
 }

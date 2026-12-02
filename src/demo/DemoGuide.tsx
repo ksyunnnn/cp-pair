@@ -4,6 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { navigate, type Route } from "../router.ts";
 import { useRoom } from "../store/index.ts";
 import { DEMO_ROOM_ID, endDemo, type DemoFlow } from "./demo.ts";
+import { DemoBand } from "./DemoBand.tsx";
+import { useDemoDirector } from "./director.ts";
 import { currentStep, type DemoStep } from "./steps.ts";
 
 type Rect = { left: number; top: number; width: number; height: number; radius: string };
@@ -15,7 +17,24 @@ export function DemoGuide({ flow, route }: { flow: DemoFlow; route: Route }) {
   const { room } = useRoom(DEMO_ROOM_ID);
   const [step, setStep] = useState<DemoStep>(() => currentStep(flow, route, room));
   const [rect, setRect] = useState<Rect | null>(null);
+  const band = useRef<HTMLDivElement>(null);
   const latest = useRef({ flow, route, room });
+  useDemoDirector(flow, route, room);
+
+  // トーストを帯の下に出すため、帯の高さを渡す（demo.css の .is-demo .cp-toasts）
+  useEffect(() => {
+    const el = band.current;
+    if (!el) return;
+    const root = document.documentElement;
+    root.classList.add("is-demo");
+    const observer = new ResizeObserver(() => root.style.setProperty("--demo-band-h", `${el.offsetHeight}px`));
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      root.classList.remove("is-demo");
+      root.style.removeProperty("--demo-band-h");
+    };
+  }, []);
   useLayoutEffect(() => {
     latest.current = { flow, route, room };
   });
@@ -48,18 +67,7 @@ export function DemoGuide({ flow, route }: { flow: DemoFlow; route: Route }) {
 
   return (
     <>
-      <div className="cp-demo-band" role="region" aria-label="デモの案内">
-        <div className="cp-demo-band__head">
-          <p className="t-small c-muted">いま：{step.device}</p>
-          <button type="button" className="t-small cp-link cp-demo-band__quit" onClick={quit}>
-            デモをやめる
-          </button>
-        </div>
-        {/* 手順が変わったら読み上げる */}
-        <p className="t-strong" aria-live="polite">
-          {step.next}
-        </p>
-      </div>
+      <DemoBand ref={band} device={step.device} next={step.next} end={step.end} onQuit={quit} />
       {rect && (
         <div
           className="cp-demo-ring"

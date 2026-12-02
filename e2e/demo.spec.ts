@@ -1,0 +1,55 @@
+import { expect, test, type Page } from '@playwright/test'
+
+// デモ（/demo、#64）。帯の「次に…」に従って押すだけで、それぞれの流れを最後まで通せることを確かめる。
+// ほかの人の操作は、デモが間をおいて進める（src/demo/director.ts）。全部で 10 秒ほどかかる
+const band = (page: Page) => page.getByRole('region', { name: 'デモの案内' })
+
+async function start(page: Page, flow: string) {
+  await page.goto('/demo')
+  await page.getByRole('button', { name: new RegExp(`^${flow}`) }).click()
+  await page.getByRole('button', { name: 'この流れで始める' }).click()
+}
+
+test('ホストの流れを、帯に従って最後まで通せる。データは残らない', async ({ page }) => {
+  test.setTimeout(60_000)
+  await start(page, 'ホストの流れ')
+
+  await expect(band(page)).toContainText('次に押す：「ルームを作る」')
+  await page.getByRole('button', { name: 'ルームを作る' }).click()
+  await page.getByRole('button', { name: /^お題 01/ }).click()
+  await page.getByRole('button', { name: 'このお題でルームを作る' }).click()
+  await expect(page).toHaveURL(/\/host\/DEMO$/)
+
+  // わき道：スマホを持たない人（リク）の分を、ホストの端末で選ぶ
+  await expect(band(page)).toContainText('リクの「この端末で選ぶ」', { timeout: 20_000 })
+  await page.getByRole('button', { name: 'この端末で選ぶ' }).click()
+  await page.getByRole('button', { name: '私はリクです' }).click()
+  await page.getByRole('button', { name: /^企業理念 / }).first().click()
+  await page.getByRole('button', { name: 'これにする' }).click()
+
+  await expect(band(page)).toContainText('次に押す：「登録完了を宣言」')
+  await page.getByRole('button', { name: '登録完了を宣言' }).click()
+  await expect(page.getByRole('heading', { name: '結果を発表しました' })).toBeVisible()
+  await expect(band(page)).toContainText('デモはここまで')
+
+  await page.getByRole('button', { name: 'デモを終える' }).click()
+  await expect(page).toHaveURL(/\/demo$/)
+  const leftovers = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes('DEMO') || localStorage.getItem(k)?.includes('DEMO')))
+  expect(leftovers).toEqual([])
+})
+
+test('参加者の流れを、帯に従って最後まで通せる', async ({ page }) => {
+  test.setTimeout(60_000)
+  await start(page, '参加者の流れ')
+
+  await expect(band(page)).toContainText('次に入れる：ニックネーム「ソラ」')
+  await page.getByRole('textbox', { name: 'ニックネーム' }).fill('ソラ')
+  await page.getByRole('radio', { name: '男性' }).check()
+  await page.getByRole('button', { name: '参加する' }).click()
+  await page.getByRole('button', { name: /^企業理念 / }).first().click()
+  await page.getByRole('button', { name: 'これにする' }).click()
+  await expect(band(page)).toContainText('次にすること：ホストの発表を待つ')
+
+  // ほかの 3 人の参加と選択、ホストの宣言はデモが進め、自分の端末に結果が届く
+  await expect(band(page)).toContainText('自分の端末に結果が届きました', { timeout: 30_000 })
+})
