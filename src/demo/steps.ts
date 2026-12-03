@@ -1,4 +1,4 @@
-// デモの手順。いまの画面とルームから「いまどちらの端末か」「次にすること」「次に押すもの」を決める。
+// デモの手順。いまの画面とルームから「いま誰の番か（ホストか参加者か）」「次にすること」「次に押すもの」を決める。
 // 手順は画面の状態から決め、別に覚えない。再読み込みや「戻る」をしても、画面と案内がずれないため。
 // 流れの全体は #64 の「デモの全体像（2026-12-01 承認）」による。
 import { getMyParticipantId } from "../device.ts";
@@ -9,7 +9,7 @@ import { DEMO_PEOPLE, type DemoFlow } from "./demo.ts";
 export interface DemoStep {
   /** 手順の名前（#64 の H1・P1 など）。変わったときだけ案内を書き換える */
   id: string;
-  /** いまどちらの端末か */
+  /** いま誰の番か。ホストか参加者か（わき道では、ホストの端末で選ぶ人） */
   device: string;
   /** 次にすること。「次に押す：」などの頭も含める */
   next: string;
@@ -19,7 +19,7 @@ export interface DemoStep {
   end?: boolean;
 }
 
-const HOST = "ホストの端末";
+const HOST = "ホスト";
 
 /** 文字が label のボタン */
 function button(label: string): () => Element | null {
@@ -53,8 +53,8 @@ function hostStep(route: Route, room: Room | null): DemoStep {
     if (has(".cp-handoff")) {
       return { id: "B", device: `${HOST}（${name}に渡す）`, next: `次に押す：「私は${name}です」`, target: button(`私は${name}です`) };
     }
-    if (!picked()) return { id: "C-pick", device: `${HOST}（${name}が選ぶ）`, next: "次に選ぶ：好きな理念をひとつ" };
-    return { id: "C", device: `${HOST}（${name}が選ぶ）`, next: "次に押す：「これにする」", target: button("これにする") };
+    if (!picked()) return { id: "C-pick", device: `${name}（ホストの端末で選ぶ）`, next: "次に選ぶ：好きな理念をひとつ" };
+    return { id: "C", device: `${name}（ホストの端末で選ぶ）`, next: "次に押す：「これにする」", target: button("これにする") };
   }
 
   if (room.status === "declared") {
@@ -79,10 +79,10 @@ function hostStep(route: Route, room: Room | null): DemoStep {
 }
 
 function participantStep(route: Route, room: Room | null): DemoStep {
-  if (route.name !== "participant" || !room) return { id: "P-loading", device: "参加者の端末", next: "" };
+  if (route.name !== "participant" || !room) return { id: "P-loading", device: "参加者", next: "" };
   const me = room.participants.find((p) => p.id === getMyParticipantId(room.id));
   if (!me) {
-    const device = "参加者の端末";
+    const device = "参加者";
     if (!document.querySelector<HTMLInputElement>(".cp-input")?.value.trim()) {
       return { id: "P1-name", device, next: `次に入れる：ニックネーム「${DEMO_PEOPLE[0].name}」`, target: () => document.querySelector(".cp-input") };
     }
@@ -91,7 +91,7 @@ function participantStep(route: Route, room: Room | null): DemoStep {
     }
     return { id: "P1", device, next: "次に押す：「参加する」", target: button("参加する") };
   }
-  const device = `参加者の端末（${me.name}）`;
+  const device = `参加者（${me.name}）`;
   if (room.status === "declared") {
     return { id: "P4", device, next: "自分の端末に結果が届きました。デモはここまでです", end: true };
   }

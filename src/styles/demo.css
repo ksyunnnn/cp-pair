@@ -52,7 +52,7 @@
   top: calc(var(--demo-band-h, 0px) - env(safe-area-inset-top));
 }
 
-/* デモの入口の「全体の流れ」（src/demo/DemoFlowMap.tsx）。左がホストの端末、右が参加者の端末。
+/* デモの入口の「全体の流れ」（src/demo/DemoFlowMap.tsx）。左がホスト、右が参加者。
    項目は時間の順に並べ、列だけを指定して、行は上から詰める（同じ行に左右が並ぶのは、同時に起きること） */
 .cp-demo-flow {
   display: flex;
@@ -118,7 +118,7 @@
 .cp-demo-flow__note {
   color: var(--text-muted);
 }
-/* 読み上げだけに出す「どちらの端末か」 */
+/* 読み上げだけに出す「ホストか参加者か」 */
 .cp-demo-flow__who {
   position: absolute;
   width: 1px;

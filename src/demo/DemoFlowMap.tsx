@@ -1,7 +1,7 @@
-// デモの入口（/demo）の「全体の流れ」。ホストの端末と参加者の端末を左右の列に並べ、2 台のやりとりを時間の順に描く（#64）。
-// 入口の選択肢「左の列（ホスト）／右の列（参加者）」が、この図のどちらの列を自分で押すのかを指す。選ぶと、その列が強まり、もう一方は薄くなる。
+// デモの入口（/demo）の「全体の流れ」。ホストと参加者を左右の列に並べ、2 台のやりとりを時間の順に描く（#64）。
+// 入口の選択肢「ホスト／参加者」は、この図の列の名前と同じ。どちらの列を自分で押すのかを指す。選ぶと、その列が強まり、もう一方は薄くなる。
 // 列のあいだの矢印は、灰色の小さな文字と「→」だけにする。罫で幅いっぱいに引くと、図の情報が多く見えた（2026-12-03 に比べて決めた）。
-// 読み上げでは時間の順の一覧として読み、項目ごとに「どちらの端末か」を先に読む（列の見出しは図のためだけに置く）。
+// 読み上げでは時間の順の一覧として読み、項目ごとに「ホストか参加者か」を先に読む（列の見出しは図のためだけに置く）。
 import type { DemoFlow } from "./demo.ts";
 import { CpSymbol, type SymbolName } from "../ui/symbols.tsx";
 
@@ -27,11 +27,11 @@ const FLOW: FlowItem[] = [
 ];
 
 const WHO: Record<Lane, string> = {
-  host: "ホストの端末：",
-  guest: "参加者の端末：",
+  host: "ホスト：",
+  guest: "参加者：",
   toGuest: "ホストから参加者へ：",
   toHost: "参加者からホストへ：",
-  both: "両方の端末：",
+  both: "ホストと参加者の両方：",
 };
 
 /** 選んだ流れが、自分で押す列 */
@@ -43,8 +43,8 @@ export function DemoFlowMap({ selected = null }: { selected?: DemoFlow | null })
   return (
     <div className="cp-demo-flow">
       <div className="cp-demo-flow__lanes" aria-hidden="true">
-        <span className={`cp-demo-flow__lane t-label${state("host")}`}>ホストの端末</span>
-        <span className={`cp-demo-flow__lane t-label${state("guest")}`}>参加者の端末</span>
+        <span className={`cp-demo-flow__lane t-label${state("host")}`}>ホスト</span>
+        <span className={`cp-demo-flow__lane t-label${state("guest")}`}>参加者</span>
       </div>
       <ol className="cp-demo-flow__list">
         {FLOW.map((item) => {

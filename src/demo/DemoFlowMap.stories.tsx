@@ -19,7 +19,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/* ホストを選んだとき。左の列が強まり、右の列が薄くなる */
+/* ホストを選んだとき。ホストの列が強まり、参加者の列が薄くなる */
 export const HostSelected: Story = { args: { selected: "host" } };
 
 /* 参加者を選んだとき */

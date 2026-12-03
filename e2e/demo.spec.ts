@@ -13,7 +13,7 @@ async function start(page: Page, flow: string) {
 
 test('ホストの流れを、帯に従って最後まで通せる。データは残らない', async ({ page }) => {
   test.setTimeout(60_000)
-  await start(page, 'ホストになって')
+  await start(page, 'ルームを作り、ペアを発表する')
 
   await expect(band(page)).toContainText('次に押す：「ルームを作る」')
   await page.getByRole('button', { name: 'ルームを作る' }).click()
@@ -41,7 +41,7 @@ test('ホストの流れを、帯に従って最後まで通せる。データ�
 
 test('参加者の流れを、帯に従って最後まで通せる', async ({ page }) => {
   test.setTimeout(60_000)
-  await start(page, '参加者になって')
+  await start(page, 'QR から参加し、結果を受け取る')
 
   await expect(band(page)).toContainText('次に入れる：ニックネーム「ソラ」')
   await page.getByRole('textbox', { name: 'ニックネーム' }).fill('ソラ')

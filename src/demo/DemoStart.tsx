@@ -10,8 +10,8 @@ import { DemoFlowMap } from "./DemoFlowMap.tsx";
 import { DEMO_ROOM_ID, startDemo, type DemoFlow } from "./demo.ts";
 
 const FLOWS: { flow: DemoFlow; category: string; label: string }[] = [
-  { flow: "host", category: "左の列", label: "ホストになって、ルームを作り、ペアを発表する" },
-  { flow: "participant", category: "右の列", label: "参加者になって、QR から参加し、結果を受け取る" },
+  { flow: "host", category: "ホスト", label: "ルームを作り、ペアを発表する" },
+  { flow: "participant", category: "参加者", label: "QR から参加し、結果を受け取る" },
 ];
 
 /** デモのお題。#64 の「デモの全体像」で「無人島」に決めてある */
@@ -42,9 +42,9 @@ export function DemoStart() {
           eyebrow="DEMO"
           icon={<CpSymbol name="Pair" size={17} />}
           title="遊び方を、デモで試す"
-          lead="ホストか参加者のどちらかになって、実際の画面を押して進めます。もう一方の端末は、デモが動かします。データは残りません。"
+          lead="ホストか参加者のどちらかになって、実際の画面を押して進めます。もう一方は、デモが動かします。データは残りません。"
         />
-        {/* 選ぶ前に、2 台の端末がどうやりとりするかを見せる。選択肢の「左の列／右の列」はこの図を指し、選ぶとその列が強まる */}
+        {/* 選ぶ前に、2 台の端末がどうやりとりするかを見せる。選択肢の「ホスト／参加者」は図の列の名前と同じで、選ぶとその列が強まる */}
         <Section title="全体の流れ">
           <DemoFlowMap selected={flow} />
         </Section>

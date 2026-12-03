@@ -1,4 +1,4 @@
-// デモの案内。画面の上の紙の帯に「いまどちらの端末か」と「次にすること」を出し、次に押すものを朱の輪で囲む。
+// デモの案内。画面の上の紙の帯に「いま誰の番か」と「次にすること」を出し、次に押すものを朱の輪で囲む。
 // 画面のコードには手を入れず、外から重ねる。輪は画面の部品の上に重ねた別の要素で、部品の見た目（ガラスの縁など）を変えない。
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { navigate, type Route } from "../router.ts";
