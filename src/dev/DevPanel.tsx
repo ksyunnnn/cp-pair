@@ -3,16 +3,12 @@
 import { useState } from "react";
 import { deviceKey, lastHostRoom, rememberHostRoom, setDeviceKey, setMyParticipantId } from "../device.ts";
 import { dataset } from "../game/dataset.ts";
-import type { Gender, JoinType } from "../game/types.ts";
+import { DEMO_PEOPLE } from "../demo/demo.ts";
 import { navigate, type Route } from "../router.ts";
 import { localStore, roomStore, useRoom } from "../store/index.ts";
 
-const TEST_PEOPLE: { name: string; gender: Gender; joinType: JoinType; companyId: number }[] = [
-  { name: "ソラ", gender: "M", joinType: "device", companyId: 2 },
-  { name: "リク", gender: "M", joinType: "manual", companyId: 83 },
-  { name: "アオイ", gender: "F", joinType: "device", companyId: 9 },
-  { name: "メイ", gender: "F", joinType: "device", companyId: 17 },
-];
+// テストの 4 人は、デモの参加者と同じ
+const TEST_PEOPLE = DEMO_PEOPLE;
 
 function routeRoomId(route: Route): string | null {
   return "roomId" in route ? route.roomId : null;

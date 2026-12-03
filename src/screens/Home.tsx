@@ -41,7 +41,13 @@ export function Home() {
         <RecentRooms />
       </ScreenMain>
       <FloatingBar note="参加する人は、ホストの QR コードから開きます">
-        <Button onClick={() => navigate("/new")}>ルームを作る</Button>
+        {/* デモ（#64）は、ルームを作る前に流れを確かめたい人のための脇の操作。主の操作を弱めないよう secondary にして左に置く */}
+        <div className="cp-button-row">
+          <Button kind="secondary" onClick={() => navigate("/demo")}>
+            デモで試す
+          </Button>
+          <Button onClick={() => navigate("/new")}>ルームを作る</Button>
+        </div>
       </FloatingBar>
     </div>
   );

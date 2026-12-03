@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { isHostOf, rememberHostRoom, replaceHostRoom } from "../device.ts";
+import { DEMO_ROOM_ID, demoState, isDemoRoom } from "../demo/demo.ts";
 import { LocalRoomStore } from "./localRoomStore.ts";
 import type { FirestoreRoomStore } from "./firestoreRoomStore.ts";
 import { getOfflineMode, markRepicked, onOfflineModeChange, readMirror, setOfflineMode, writeMirror } from "./offlineMode.ts";
@@ -102,7 +103,8 @@ class ModeRoomStore implements RoomStore {
   }
 
   private pick(roomId: string): RoomStore {
-    return getOfflineMode(roomId) ? localStore : this.remote;
+    // デモのルームは、この端末の中だけに置く（src/demo/demo.ts）
+    return isDemoRoom(roomId) || getOfflineMode(roomId) ? localStore : this.remote;
   }
 
   createRoom(presetId: string): Promise<Room> {
@@ -113,6 +115,7 @@ class ModeRoomStore implements RoomStore {
   }
   /** オフラインモードに出入りしたら、購読する先を付け替える */
   subscribe(roomId: string, listener: (room: Room | null) => void): () => void {
+    if (isDemoRoom(roomId)) return localStore.subscribe(roomId, listener);
     let offline: boolean | null = null;
     let stop: () => void = () => {};
     const attach = () => {
@@ -176,6 +179,12 @@ export const roomStore: RoomStore = remoteStore ? new ModeRoomStore(remoteStore)
  * オフラインモードのルームをこの端末に作る（offline: true）。
  */
 export async function createHostRoom(presetId: string): Promise<{ room: Room; offline: boolean }> {
+  if (demoState()) {
+    const now = Date.now();
+    const room: Room = { id: DEMO_ROOM_ID, presetId, status: "open", participants: [], result: null, createdAt: now, updatedAt: now };
+    localStore.putRoom(room);
+    return { room, offline: false };
+  }
   if (!remoteStore) return { room: await localStore.createRoom(presetId), offline: false };
   if (navigator.onLine) {
     try {
@@ -239,7 +248,7 @@ export function useOfflineMode(roomId: string | null): boolean {
  */
 export function useIsHost(room: Room): boolean | null {
   const offline = useOfflineMode(room.id);
-  const byUid = remoteStore !== null && !offline;
+  const byUid = remoteStore !== null && !offline && !isDemoRoom(room.id);
   const [uid, setUid] = useState<string | null>(null);
   useEffect(() => {
     if (!byUid || !remoteStore) return;

@@ -1,0 +1,155 @@
+/* デモの案内（src/demo/DemoGuide.tsx）。値の出どころは #64 のイメージ（紙の地の帯と朱の輪）。Framer にない値には「足した値」と書く。 */
+
+/* 画面の上の紙の帯。ガラスにしない（ガラスは操作の層だけ。帯の下を透かすと、画面の文字と重なって読めない）。
+   読み進めても次にすることが見えるよう、上に留める。操作バー（z-index 20）より下、トースト（40）より下 */
+.cp-demo-band {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  box-sizing: border-box;
+  /* 足した値: 上下 10px。ホーム画面から開いたときは状態バーの領域の分を足す */
+  padding: calc(10px + env(safe-area-inset-top)) var(--page-x) 10px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.cp-demo-band p {
+  margin: 0;
+}
+.cp-demo-band__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cp-demo-band__next {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cp-demo-band__quit {
+  flex: none;
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* 次に押すものを囲む朱の輪。押すものの上に重ねるだけで、押す邪魔をしない。
+   足した値: 輪の太さ 3px と、外側の 4px の淡いにじみ（朱の 25%）。--accent は地の上で 3.06:1 で、文字以外の要素の 3:1（WCAG 2.2 の 1.4.11）を満たす */
+.cp-demo-ring {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 3px var(--accent),
+    0 0 0 7px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+/* デモの間は、トーストを帯の下に出す。帯を隠すと、次にすることが読めない。
+   帯もトーストも状態バーの領域の分を足しているので、その分を引く */
+.is-demo .cp-toasts {
+  top: calc(var(--demo-band-h, 0px) - env(safe-area-inset-top));
+}
+
+/* デモの入口の「全体の流れ」（src/demo/DemoFlowMap.tsx）。左がホスト、右が参加者。
+   項目は時間の順に並べ、列だけを指定して、行は上から詰める（同じ行に左右が並ぶのは、同時に起きること） */
+.cp-demo-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cp-demo-flow__lanes,
+.cp-demo-flow__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 8px;
+}
+.cp-demo-flow__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  row-gap: 8px;
+}
+.cp-demo-flow__lane {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-strong);
+}
+.cp-demo-flow__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-field);
+  background: var(--surface);
+}
+.cp-demo-flow__item.is-host {
+  grid-column: 1;
+}
+.cp-demo-flow__item.is-guest {
+  grid-column: 2;
+}
+/* 端末どうしのやりとり。枠を持たない、2 列にまたがる矢印の行 */
+.cp-demo-flow__item.is-toGuest,
+.cp-demo-flow__item.is-toHost {
+  grid-column: 1 / -1;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+/* 最後の結果は、両方の端末に出る。結果の黒いカードと同じ墨の面にする */
+.cp-demo-flow__item.is-both {
+  grid-column: 1 / -1;
+  background: var(--surface-inverse);
+  border-color: var(--surface-inverse);
+  color: var(--text-inverse);
+}
+.cp-demo-flow__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cp-demo-flow__note {
+  color: var(--text-muted);
+}
+/* 読み上げだけに出す「ホストか参加者か」 */
+.cp-demo-flow__who {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 選んだ流れの列を強め、もう一方を薄くする。列の見出しは墨の面、箱は濃い罫 */
+.cp-demo-flow__lane {
+  border-radius: var(--radius-chip) var(--radius-chip) 0 0;
+  padding: 6px 8px;
+  transition: background-color var(--motion-press-fade) ease, color var(--motion-press-fade) ease, opacity var(--motion-press-fade) ease;
+}
+.cp-demo-flow__lane.is-mine {
+  background: var(--surface-inverse);
+  color: var(--text-inverse);
+}
+.cp-demo-flow__item {
+  transition: border-color var(--motion-press-fade) ease, opacity var(--motion-press-fade) ease;
+}
+.cp-demo-flow__item.is-mine {
+  border-color: var(--border-strong);
+}
+.cp-demo-flow__lane.is-other,
+.cp-demo-flow__item.is-other {
+  opacity: 0.5;
+}
