@@ -7,13 +7,13 @@ const band = (page: Page) => page.getByRole('region', { name: 'デモの案内' 
 async function start(page: Page, flow: string) {
   await page.goto('/')
   await page.getByRole('button', { name: 'デモで試す' }).click()
-  await page.getByRole('button', { name: new RegExp(`^${flow}`) }).click()
-  await page.getByRole('button', { name: 'この流れで始める' }).click()
+  await page.getByRole('button', { name: new RegExp(flow) }).click()
+  await page.getByRole('button', { name: 'デモを始める' }).click()
 }
 
 test('ホストの流れを、帯に従って最後まで通せる。データは残らない', async ({ page }) => {
   test.setTimeout(60_000)
-  await start(page, 'ホストの流れ')
+  await start(page, 'ホストになって')
 
   await expect(band(page)).toContainText('次に押す：「ルームを作る」')
   await page.getByRole('button', { name: 'ルームを作る' }).click()
@@ -41,7 +41,7 @@ test('ホストの流れを、帯に従って最後まで通せる。データ�
 
 test('参加者の流れを、帯に従って最後まで通せる', async ({ page }) => {
   test.setTimeout(60_000)
-  await start(page, '参加者の流れ')
+  await start(page, '参加者になって')
 
   await expect(band(page)).toContainText('次に入れる：ニックネーム「ソラ」')
   await page.getByRole('textbox', { name: 'ニックネーム' }).fill('ソラ')

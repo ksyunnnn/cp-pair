@@ -127,3 +127,24 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* 選んだ流れの列を強め、もう一方を薄くする。列の見出しは墨の面、箱は濃い罫 */
+.cp-demo-flow__lane {
+  border-radius: var(--radius-chip) var(--radius-chip) 0 0;
+  padding: 6px 8px;
+  transition: background-color var(--motion-press-fade) ease, color var(--motion-press-fade) ease, opacity var(--motion-press-fade) ease;
+}
+.cp-demo-flow__lane.is-mine {
+  background: var(--surface-inverse);
+  color: var(--text-inverse);
+}
+.cp-demo-flow__item {
+  transition: border-color var(--motion-press-fade) ease, opacity var(--motion-press-fade) ease;
+}
+.cp-demo-flow__item.is-mine {
+  border-color: var(--border-strong);
+}
+.cp-demo-flow__lane.is-other,
+.cp-demo-flow__item.is-other {
+  opacity: 0.5;
+}

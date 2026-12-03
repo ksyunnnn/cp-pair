@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DemoFlowMap } from "./DemoFlowMap.tsx";
 
-// デモの入口の「全体の流れ」（#64）。状態を持たない図なので、iPhone の幅（390px）で見る 1 つだけ
+// デモの入口の「全体の流れ」（#64）。iPhone の幅（390px）で、選ぶ前と、それぞれを選んだときを見る
 const meta = {
   title: "デモ/DemoFlowMap",
   component: DemoFlowMap,
@@ -18,3 +18,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+/* ホストを選んだとき。左の列が強まり、右の列が薄くなる */
+export const HostSelected: Story = { args: { selected: "host" } };
+
+/* 参加者を選んだとき */
+export const ParticipantSelected: Story = { args: { selected: "participant" } };

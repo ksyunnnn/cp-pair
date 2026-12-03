@@ -1,5 +1,5 @@
 // デモの入口（/demo）。ホストの流れと参加者の流れの、どちらから見るかを選ぶ（#64 の 2026-12-02 決定）。
-// 選んで「この流れで始める」を押すと、デモのデータを消してから、その流れの最初の画面へ移る。
+// 選んで「デモを始める」を押すと、デモのデータを消してから、その流れの最初の画面へ移る。
 import { useState } from "react";
 import { setDeviceKey } from "../device.ts";
 import { navigate } from "../router.ts";
@@ -10,8 +10,8 @@ import { DemoFlowMap } from "./DemoFlowMap.tsx";
 import { DEMO_ROOM_ID, startDemo, type DemoFlow } from "./demo.ts";
 
 const FLOWS: { flow: DemoFlow; category: string; label: string }[] = [
-  { flow: "host", category: "ホストの流れ（左の列）", label: "ルームを作り、参加者を集めて、ペアを発表するまで" },
-  { flow: "participant", category: "参加者の流れ（右の列）", label: "QR コードから参加し、理念を選んで、結果を受け取るまで" },
+  { flow: "host", category: "左の列", label: "ホストになって、ルームを作り、ペアを発表する" },
+  { flow: "participant", category: "右の列", label: "参加者になって、QR から参加し、結果を受け取る" },
 ];
 
 /** デモのお題。#64 の「デモの全体像」で「無人島」に決めてある */
@@ -41,14 +41,14 @@ export function DemoStart() {
         <ScreenHeading
           eyebrow="DEMO"
           icon={<CpSymbol name="Pair" size={17} />}
-          title="遊び方をデモで確かめる"
-          lead="実際の画面を、自分で押して進めます。ほかの人の操作は、デモが代わりに進めます。データは残りません。"
+          title="遊び方を、デモで試す"
+          lead="ホストか参加者のどちらかになって、実際の画面を押して進めます。もう一方の端末は、デモが動かします。データは残りません。"
         />
-        {/* 選ぶ前に、2 台の端末がどうやりとりするかを見せる。選択肢の「左の列／右の列」はこの図を指す */}
+        {/* 選ぶ前に、2 台の端末がどうやりとりするかを見せる。選択肢の「左の列／右の列」はこの図を指し、選ぶとその列が強まる */}
         <Section title="全体の流れ">
-          <DemoFlowMap />
+          <DemoFlowMap selected={flow} />
         </Section>
-        <Section title="どちらから見るか">
+        <Section title="どちらになるか">
           <div className="cp-stack">
             {FLOWS.map((f) => (
               <ChoiceCard key={f.flow} category={f.category} label={f.label} selected={flow === f.flow} onClick={() => setFlow(f.flow)} />
@@ -56,9 +56,9 @@ export function DemoStart() {
           </div>
         </Section>
       </ScreenMain>
-      <FloatingBar note={flow ? "途中でやめるときは、上の帯の「デモをやめる」を押します" : "どちらから見るかを選びます"}>
+      <FloatingBar note={flow ? "途中でやめるときは、上の帯の「デモをやめる」を押します" : "ホストか参加者かを選びます"}>
         <Button onClick={start} disabled={!flow}>
-          この流れで始める
+          デモを始める
         </Button>
       </FloatingBar>
     </div>
