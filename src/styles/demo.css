@@ -26,6 +26,11 @@
   justify-content: space-between;
   gap: 12px;
 }
+.cp-demo-band__next {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .cp-demo-band__quit {
   flex: none;
   appearance: none;

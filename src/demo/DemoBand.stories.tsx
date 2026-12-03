@@ -16,6 +16,11 @@ export const Press: Story = {
   args: { device: "ホスト", next: "次に押す：「このお題でルームを作る」" },
 };
 
+/* 待つ間に、デモがほかの人の操作を進めているとき。回る印と一緒に出す */
+export const Doing: Story = {
+  args: { device: "ホスト", next: "次にすること：参加者が選び終えるのを待つ", doing: "アオイが QR を読み、入力しています" },
+};
+
 /* 待つだけの手順。文が長いと 2 行に折り返す */
 export const Wait: Story = {
   args: { device: "ホスト", next: "次にすること：QR コードか URL を参加者に見せる" },

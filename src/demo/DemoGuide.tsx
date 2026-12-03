@@ -19,7 +19,7 @@ export function DemoGuide({ flow, route }: { flow: DemoFlow; route: Route }) {
   const [rect, setRect] = useState<Rect | null>(null);
   const band = useRef<HTMLDivElement>(null);
   const latest = useRef({ flow, route, room });
-  useDemoDirector(flow, route, room);
+  const doing = useDemoDirector(flow, route, room);
 
   // トーストを帯の下に出すため、帯の高さを渡す（demo.css の .is-demo .cp-toasts）
   useEffect(() => {
@@ -67,7 +67,8 @@ export function DemoGuide({ flow, route }: { flow: DemoFlow; route: Route }) {
 
   return (
     <>
-      <DemoBand ref={band} device={step.device} next={step.next} end={step.end} onQuit={quit} />
+      {/* 待つだけの手順で、デモが何かを進めているときは、その様子を出す */}
+      <DemoBand ref={band} device={step.device} next={step.next} doing={step.wait ? doing : null} end={step.end} onQuit={quit} />
       {rect && (
         <div
           className="cp-demo-ring"
