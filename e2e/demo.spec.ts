@@ -8,7 +8,7 @@ async function start(page: Page, flow: string) {
   await page.goto('/')
   await page.getByRole('button', { name: 'デモで試す' }).click()
   await page.getByRole('button', { name: new RegExp(flow) }).click()
-  await page.getByRole('button', { name: 'デモを始める' }).click()
+  await page.getByRole('button', { name: /で始める$/ }).click()
 }
 
 test('ホストの流れを、帯に従って最後まで通せる。データは残らない', async ({ page }) => {
