@@ -51,3 +51,79 @@
 .is-demo .cp-toasts {
   top: calc(var(--demo-band-h, 0px) - env(safe-area-inset-top));
 }
+
+/* デモの入口の「全体の流れ」（src/demo/DemoFlowMap.tsx）。左がホストの端末、右が参加者の端末。
+   項目は時間の順に並べ、列だけを指定して、行は上から詰める（同じ行に左右が並ぶのは、同時に起きること） */
+.cp-demo-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cp-demo-flow__lanes,
+.cp-demo-flow__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 8px;
+}
+.cp-demo-flow__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  row-gap: 8px;
+}
+.cp-demo-flow__lane {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-strong);
+}
+.cp-demo-flow__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-field);
+  background: var(--surface);
+}
+.cp-demo-flow__item.is-host {
+  grid-column: 1;
+}
+.cp-demo-flow__item.is-guest {
+  grid-column: 2;
+}
+/* 端末どうしのやりとり。枠を持たない、2 列にまたがる矢印の行 */
+.cp-demo-flow__item.is-toGuest,
+.cp-demo-flow__item.is-toHost {
+  grid-column: 1 / -1;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+/* 最後の結果は、両方の端末に出る。結果の黒いカードと同じ墨の面にする */
+.cp-demo-flow__item.is-both {
+  grid-column: 1 / -1;
+  background: var(--surface-inverse);
+  border-color: var(--surface-inverse);
+  color: var(--text-inverse);
+}
+.cp-demo-flow__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cp-demo-flow__note {
+  color: var(--text-muted);
+}
+/* 読み上げだけに出す「どちらの端末か」 */
+.cp-demo-flow__who {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -4,13 +4,14 @@ import { useState } from "react";
 import { setDeviceKey } from "../device.ts";
 import { navigate } from "../router.ts";
 import { localStore } from "../store/index.ts";
-import { BrandHeader, Button, ChoiceCard, FloatingBar, ScreenHeading, ScreenMain } from "../ui/components.tsx";
+import { BrandHeader, Button, ChoiceCard, FloatingBar, ScreenHeading, ScreenMain, Section } from "../ui/components.tsx";
 import { CpSymbol } from "../ui/symbols.tsx";
+import { DemoFlowMap } from "./DemoFlowMap.tsx";
 import { DEMO_ROOM_ID, startDemo, type DemoFlow } from "./demo.ts";
 
 const FLOWS: { flow: DemoFlow; category: string; label: string }[] = [
-  { flow: "host", category: "ホストの流れ", label: "ルームを作り、参加者を集めて、ペアを発表するまで" },
-  { flow: "participant", category: "参加者の流れ", label: "QR コードから参加し、理念を選んで、結果を受け取るまで" },
+  { flow: "host", category: "ホストの流れ（左の列）", label: "ルームを作り、参加者を集めて、ペアを発表するまで" },
+  { flow: "participant", category: "参加者の流れ（右の列）", label: "QR コードから参加し、理念を選んで、結果を受け取るまで" },
 ];
 
 /** デモのお題。#64 の「デモの全体像」で「無人島」に決めてある */
@@ -43,11 +44,17 @@ export function DemoStart() {
           title="遊び方をデモで確かめる"
           lead="実際の画面を、自分で押して進めます。ほかの人の操作は、デモが代わりに進めます。データは残りません。"
         />
-        <div className="cp-stack">
-          {FLOWS.map((f) => (
-            <ChoiceCard key={f.flow} category={f.category} label={f.label} selected={flow === f.flow} onClick={() => setFlow(f.flow)} />
-          ))}
-        </div>
+        {/* 選ぶ前に、2 台の端末がどうやりとりするかを見せる。選択肢の「左の列／右の列」はこの図を指す */}
+        <Section title="全体の流れ">
+          <DemoFlowMap />
+        </Section>
+        <Section title="どちらから見るか">
+          <div className="cp-stack">
+            {FLOWS.map((f) => (
+              <ChoiceCard key={f.flow} category={f.category} label={f.label} selected={flow === f.flow} onClick={() => setFlow(f.flow)} />
+            ))}
+          </div>
+        </Section>
       </ScreenMain>
       <FloatingBar note={flow ? "途中でやめるときは、上の帯の「デモをやめる」を押します" : "どちらから見るかを選びます"}>
         <Button onClick={start} disabled={!flow}>
