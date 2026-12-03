@@ -31,9 +31,13 @@ function companyFor(room: Room, person: DemoPerson): number {
   return dataset.getRandomPool(1, 1, taken)[0].id;
 }
 
-/** 決めてある人たちを、1 人ずつ参加させ、全員が入ったら、1 人ずつ選ばせる */
-function joinThenSelect(room: Room, people: DemoPerson[], firstDelay: number): Action | null {
-  const joined = (person: DemoPerson) => room.participants.find((p) => p.name === person.name && p.joinType === person.joinType);
+/**
+ * 決めてある人たちを、1 人ずつ参加させ、全員が入ったら、1 人ずつ選ばせる。
+ * 見ている人（myId）は除いて探す。見ている人がデモの人と同じ名前で参加しても、その人の分を代わりに選ばないため
+ */
+function joinThenSelect(room: Room, people: DemoPerson[], firstDelay: number, myId: string | null = null): Action | null {
+  const joined = (person: DemoPerson) =>
+    room.participants.find((p) => p.id !== myId && p.name === person.name && p.joinType === person.joinType);
   const missing = people.find((person) => !joined(person));
   if (missing) {
     const delay = people.some(joined) ? JOIN_MS : firstDelay;
@@ -50,7 +54,7 @@ function joinThenSelect(room: Room, people: DemoPerson[], firstDelay: number): A
   return null;
 }
 
-function nextAction(flow: DemoFlow, route: Route, room: Room | null): Action | null {
+function nextAction(flow: DemoFlow, route: Route, room: Room | null, myId: string | null): Action | null {
   if (!room || room.status !== "open") return null;
 
   if (flow === "host") {
@@ -61,10 +65,9 @@ function nextAction(flow: DemoFlow, route: Route, room: Room | null): Action | n
 
   // 参加者の流れ：自分が参加した後に、ほかの人の参加と選択を進め、全員が選び終えたらホストの宣言を進める
   if (route.name !== "participant") return null;
-  const me = room.participants.find((p) => p.id === getMyParticipantId(room.id));
-  if (!me) return null;
+  if (!room.participants.some((p) => p.id === myId)) return null;
   const others = DEMO_PEOPLE.filter((p) => p.name !== DEMO_PEOPLE[0].name);
-  const step = joinThenSelect(room, others, JOIN_MS);
+  const step = joinThenSelect(room, others, JOIN_MS, myId);
   if (step) return step;
   if (room.participants.every((p) => p.selectedCompanyId !== null)) {
     return {
@@ -78,7 +81,9 @@ function nextAction(flow: DemoFlow, route: Route, room: Room | null): Action | n
 
 /** デモが代わりに進める操作を、間をおいて行う。返すのは、いま進めていること（無ければ null） */
 export function useDemoDirector(flow: DemoFlow, route: Route, room: Room | null): string | null {
-  const action = useMemo(() => nextAction(flow, route, room), [flow, route, room]);
+  // 見ている人の参加の記録は、ルームが変わった後に保存される。記録も入力に含め、保存されたら次の操作を決め直す
+  const myId = room ? getMyParticipantId(room.id) : null;
+  const action = useMemo(() => nextAction(flow, route, room, myId), [flow, route, room, myId]);
   useEffect(() => {
     if (!action) return;
     const timer = window.setTimeout(() => {

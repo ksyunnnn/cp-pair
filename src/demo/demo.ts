@@ -7,6 +7,7 @@
 // - デモを見ている間かどうかと、どちらの流れを見ているかは、このタブの sessionStorage に置く（端末を切り替える読み直しでも残る）
 import { forgetRoom, setDeviceKey } from "../device.ts";
 import type { Gender, JoinType } from "../game/types.ts";
+import type { Route } from "../router.ts";
 
 /** デモのルームの ID。実際のルームの ID は 5 文字（roomId.ts）なので、4 文字の ID とは重ならない */
 export const DEMO_ROOM_ID = "DEMO";
@@ -69,4 +70,25 @@ export function endDemo() {
   clearDemoData();
   setDeviceKey("default");
   sessionStorage.removeItem(DEMO_KEY);
+}
+
+/** その流れのデモが通る画面か。ホストはトップ・お題選び・デモのルームのホストの画面、参加者はデモのルームの参加者の画面 */
+function inFlow(flow: DemoFlow, route: Route): boolean {
+  if (flow === "host") {
+    if (route.name === "home" || route.name === "hostStart") return true;
+    return (route.name === "host" || route.name === "hostPick" || route.name === "hostResult") && isDemoRoom(route.roomId);
+  }
+  return route.name === "participant" && isDemoRoom(route.roomId);
+}
+
+/**
+ * いまの画面で続いているデモ。流れの外の画面（入口・about・本物のルームなど）へ移ったら、デモを終えたものとして片づける。
+ * 片づけないと、ロゴや「戻る」で抜けた後も、このタブで作るルームが端末の中だけのデモのルームになる
+ */
+export function activeDemo(route: Route): DemoState | null {
+  const state = demoState();
+  if (!state) return null;
+  if (inFlow(state.flow, route)) return state;
+  endDemo();
+  return null;
 }

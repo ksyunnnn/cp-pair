@@ -63,3 +63,30 @@ test('参加者の流れを、帯に従って最後まで通せる', async ({ pa
   // ほかの 3 人の参加と選択、ホストの宣言はデモが進め、自分の端末に結果が届く
   await expect(band(page)).toContainText('自分の端末に結果が届きました', { timeout: 30_000 })
 })
+
+test('参加者の流れで、デモの人と同じ名前で参加しても、デモはその人の分を選ばず、ほかの人を先に参加させる', async ({ page }) => {
+  test.setTimeout(60_000)
+  await start(page, '参加者で試す')
+  await page.getByRole('textbox', { name: 'ニックネーム' }).fill('メイ')
+  await page.getByRole('radio', { name: '女性' }).check()
+  await page.getByRole('button', { name: '参加する' }).click()
+
+  // 自分が理念を選ぶ前から、ほかの人が入ってくる。デモの「メイ」は、自分とは別に参加する
+  const room = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem('cp-pair:room:DEMO') ?? 'null') as { participants: { name: string; selectedCompanyId: number | null }[] })
+  await expect.poll(async () => (await room()).participants.filter((p) => p.name === 'メイ').length, { timeout: 30_000 }).toBe(2)
+  // デモの 3 人が選び終えても、自分（最初に参加したメイ）の分は選ばれていない
+  await expect.poll(async () => (await room()).participants.filter((p) => p.selectedCompanyId !== null).length, { timeout: 30_000 }).toBe(3)
+  expect((await room()).participants[0].selectedCompanyId).toBeNull()
+})
+
+test('流れの外の画面へ移ると、デモは終わり、データは残らない', async ({ page }) => {
+  await start(page, '参加者で試す')
+  await expect(band(page)).toBeVisible()
+  await page.getByRole('link', { name: /CP PAIR/ }).first().click()
+
+  await expect(page).toHaveURL(/\/$/)
+  await expect(band(page)).toHaveCount(0)
+  const leftovers = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes('DEMO') || localStorage.getItem(k)?.includes('DEMO')))
+  expect(leftovers).toEqual([])
+})

@@ -1,7 +1,7 @@
 import { LazyMotion, MotionConfig } from "motion/react";
 import { AboutScreen } from "./screens/AboutScreen.tsx";
 import { DevPanel } from "./dev/DevPanel.tsx";
-import { demoState } from "./demo/demo.ts";
+import { activeDemo } from "./demo/demo.ts";
 import { DemoGuide } from "./demo/DemoGuide.tsx";
 import { DemoStart } from "./demo/DemoStart.tsx";
 import { isDevMode, useRoute } from "./router.ts";
@@ -51,8 +51,8 @@ function Screen() {
 
 export default function App() {
   const route = useRoute();
-  // デモの間は、画面の上に案内を重ねる。入口（/demo）では重ねない
-  const demo = route.name === "demo" ? null : demoState();
+  // デモの間は、画面の上に案内を重ねる。流れの外の画面（入口の /demo を含む）へ移ったら、デモを終える
+  const demo = activeDemo(route);
   return (
     // reducedMotion="user": 端末の「視差効果を減らす」が有効なら transform を止め、opacity だけを残す
     <MotionConfig reducedMotion="user">
