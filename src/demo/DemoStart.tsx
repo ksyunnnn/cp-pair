@@ -1,5 +1,5 @@
 // デモの入口（/demo）。ホストの流れと参加者の流れの、どちらから見るかを選ぶ（#64 の 2026-12-02 決定）。
-// 選んで「ホストで始める」などを押すと、デモのデータを消してから、その流れの最初の画面へ移る。
+// 選んで「ホストで試す」などを押すと、デモのデータを消してから、その流れの最初の画面へ移る。
 import { useState } from "react";
 import { setDeviceKey } from "../device.ts";
 import { navigate } from "../router.ts";
@@ -48,7 +48,7 @@ export function DemoStart() {
         <Section title="全体の流れ">
           <DemoFlowMap selected={flow} />
         </Section>
-        <Section title="役を選ぶ">
+        <Section title="どちらになるか">
           <div className="cp-stack">
             {FLOWS.map((f) => (
               <ChoiceCard key={f.flow} category={f.category} label={f.label} selected={flow === f.flow} onClick={() => setFlow(f.flow)} />
@@ -58,7 +58,7 @@ export function DemoStart() {
       </ScreenMain>
       <FloatingBar note={flow ? "途中でやめるときは、上の帯の「デモをやめる」を押します" : "ホストか参加者かを選びます"}>
         <Button onClick={start} disabled={!flow}>
-          {flow === "host" ? "ホストで始める" : flow === "participant" ? "参加者で始める" : "デモを始める"}
+          {flow === "host" ? "ホストで試す" : flow === "participant" ? "参加者で試す" : "デモを始める"}
         </Button>
       </FloatingBar>
     </div>
