@@ -18,6 +18,8 @@ export default defineConfig({
         // 書体は woff2 だけを保存する。@fontsource の CSS は woff2 を先に挙げ、
         // Safari を含む対象のブラウザは woff2 を読むため、woff は取りに行かない
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // OGP 画像は SNS が読むだけで、画面では使わないので端末に保存しない
+        globIgnores: ['og.png'],
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
         clientsClaim: true,

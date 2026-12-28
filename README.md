@@ -100,6 +100,13 @@ CSS の整理など、見た目を変えないはずの変更は、全画面を�
 - 書き出しの設定（12fps・幅 390px・品質 70・キーフレームの間隔）と、そう決めた理由は `scripts/demo-encode.sh` に書いてある。2026-11-27 の時点で、約 10 秒・460KB
 - 録画中は、ホストの画面を別のタブで開かない。タブが 2 つあると、録画の映りが崩れた。ホストの宣言は `demo-record.js` が同じタブから行う
 
+### OGP 画像の撮り直し方
+
+SNS に URL を貼ったときに出る画像（`public/og.png`、1200×630）は、`scripts/og-image.html` をブラウザで撮ったもの。ロゴ・色を変えたら撮り直す。タグは `index.html` にある。
+
+1. `npm run dev -- --port 5199` で開発用のサーバを起動する
+2. `npx playwright screenshot --viewport-size=1200,630 --wait-for-timeout=1500 http://localhost:5199/scripts/og-image.html public/og.png` で撮る
+
 ### 構成
 
 ```
