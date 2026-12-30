@@ -1,10 +1,14 @@
-# CP PAIR
+<p align="center">
+  <a href="https://cppair.synsk.me/"><img src="public/og.png" alt="CP PAIR のロゴのふたりが、横目で見つめ合っている絵" width="100%"></a>
+</p>
 
-合コンで遊ぶ、真顔のパーティーゲーム。各自が好きな企業理念（Corporate Philosophy）をひとつ選び、選んだ理念どうしの「こじつけ相性」で男女のペアを決めて発表する。
+<h1 align="center">CP PAIR</h1>
 
-**https://cppair.synsk.me/**
+<p align="center">合コンで遊ぶ、真顔のパーティーゲーム。<br>各自が好きな企業理念（Corporate Philosophy）をひとつ選び、<br>選んだ理念どうしの「こじつけ相性」で男女のペアを決めて発表する。</p>
 
-<p>
+<p align="center"><a href="https://cppair.synsk.me/"><b>https://cppair.synsk.me/</b></a></p>
+
+<p align="center">
   <img src="docs/demo/pick-to-result.webp" alt="参加者の端末の動き。企業名を伏せた理念のカードからひとつ選んで決め、ホストの発表を待つ。発表が始まると、相性度 77% を数え上げ、称号「創業年差100年！老舗×新興のタイムスリップペア」を判で押し、ペアの相手アオイさんの名前と、相手が選んだ理念「うまい、やすい、はやい」（吉野家ホールディングス）が出る" width="300">
 </p>
 
