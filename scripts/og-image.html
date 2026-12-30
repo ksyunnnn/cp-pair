@@ -1,0 +1,51 @@
+<!doctype html>
+<!--
+  OGP 画像（public/og.png、1200×630）の元。撮り直し方は README の「OGP 画像の撮り直し方」にある。
+  ロゴのふたりを墨と紙に分け、目を寄せて、横目で見つめ合わせた絵。体のパスは src/ui/symbols.tsx の PairLogo の写し。
+  正方形に切り抜いて出す SNS でも目が欠けないよう、4 つの目は中央の 630×630 に収める
+-->
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <title>OGP 画像の元</title>
+    <link rel="stylesheet" href="/node_modules/@fontsource/anton/400.css" />
+    <link rel="stylesheet" href="/src/styles/tokens.css" />
+    <style>
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: var(--surface);
+      }
+      svg {
+        display: block;
+      }
+      .ink {
+        fill: var(--surface-inverse);
+      }
+      .paper {
+        fill: var(--surface);
+      }
+      .outline {
+        stroke: var(--surface-inverse);
+        stroke-width: 0.55;
+      }
+      text {
+        fill: var(--text);
+        font: 400 44px/1 var(--font-display);
+      }
+    </style>
+  </head>
+  <body>
+    <svg viewBox="0 0 1200 630" width="1200" height="630">
+      <g transform="translate(52 112) scale(16.4)">
+        <path class="paper outline" d="M29 23C29 9 37 2 46 2s15 8 15 21-7 19-16 19-16-6-16-19Z" />
+        <path class="ink" d="M4 23C4 9 12 2 21 2s15 8 15 21-7 19-16 19S4 36 4 23Z" />
+        <rect class="paper" x="21" y="12" width="5" height="14" rx="2.5" />
+        <rect class="paper" x="29.5" y="12" width="4" height="14" rx="2" />
+        <rect class="ink" x="39" y="12" width="4" height="14" rx="2" />
+        <rect class="ink" x="46.5" y="12" width="5" height="14" rx="2.5" />
+      </g>
+      <text x="44" y="72">CP PAIR</text>
+    </svg>
+  </body>
+</html>
