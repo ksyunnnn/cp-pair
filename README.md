@@ -1,4 +1,4 @@
-<a href="https://cppair.synsk.me/"><img src="public/og.png" alt="CP PAIR のロゴのふたりが、横目で見つめ合っている絵" width="100%"></a>
+<a href="https://cppair.synsk.me/"><img src="public/og.png" alt="CP PAIR のロゴのふたりが、横目で見つめ合っている絵" width="400"></a>
 
 # CP PAIR
 
